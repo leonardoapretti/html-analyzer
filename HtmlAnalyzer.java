@@ -4,16 +4,10 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Stack;
 
 public class HtmlAnalyzer {
     public static void main(String[] args) {
-        // String html = getHtml("https://www.google.com");
-        // String html = getHtmlFile("html.html");
-        // String html = getHtmlFile("malformedHtml.html");
-        // String html = getHtmlFile("deeperHtml.html");
         String html = getHtml(args[0]);
         if (html == null) {
             return;
@@ -25,7 +19,14 @@ public class HtmlAnalyzer {
     public static String getHtml(String url) {
         HttpClient httpClient = HttpClient.newHttpClient();
 
-        URI uri = URI.create(url);
+        URI uri;
+        try {
+            uri = URI.create(url);
+        } catch (IllegalArgumentException e) {
+            System.out.println("URL connection error");
+            return null;
+        }
+
         HttpRequest request = HttpRequest.newBuilder().uri(uri).GET().build();
 
         HttpResponse<String> response;
@@ -80,20 +81,5 @@ public class HtmlAnalyzer {
 
     private static String normalizeTag(String tag) {
         return tag.replaceAll("[</>]", "");
-    }
-
-    public static String getHtmlFile(String filePath) {
-        Path path = Path.of(filePath);
-
-        if (!Files.exists(path)) {
-            throw new RuntimeException("Arquivo não encontrado: " + filePath);
-        }
-
-        try {
-            // Lê todo o arquivo como string
-            return Files.readString(path);
-        } catch (IOException e) {
-            throw new RuntimeException("Erro ao ler o arquivo: " + filePath, e);
-        }
     }
 }
